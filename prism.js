@@ -27,9 +27,20 @@ export const CORNERS = {
  * @returns {THREE.Vector3}
  */
 export function weightsToPosition(r) {
-  // TODO(human): turn the three weights into an x/z spot inside the triangle
-  // (using CORNERS) and confidence into a height (0..PRISM_HEIGHT).
-  return new THREE.Vector3(0, PRISM_HEIGHT / 2, 0);
+  // Weighted average of the three corners (barycentric coordinates):
+  // 100% soup lands on the Soup corner, 50/50 soup-salad halfway along that edge.
+  const pos = new THREE.Vector3()
+    .addScaledVector(CORNERS.soup, r.soup)
+    .addScaledVector(CORNERS.salad, r.salad)
+    .addScaledVector(CORNERS.sandwich, r.sandwich);
+
+  // Pull in slightly so dots never sit inside the corner pillars or the walls.
+  pos.multiplyScalar(0.9);
+
+  // Height = how much of a real dish it is; keep a margin off the floor and ceiling.
+  const margin = 0.15;
+  pos.y = margin + r.confidence * (PRISM_HEIGHT - 2 * margin);
+  return pos;
 }
 
 // ---- Scene ------------------------------------------------------------------
