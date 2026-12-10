@@ -4,8 +4,13 @@ Type any food and see where it lands in a 3D soup / salad / sandwich prism.
 Runs entirely in the browser: no API key, no server.
 
 Scoring follows the [Dish Taxonomy](https://dishtaxonomy.com/) rules: every food gets three traits
-(`liquid`, `held`, `dish`) in [foods.js](foods.js), and [score.js](score.js) turns them into weights.
-Foods not in the list are guessed from words in their name.
+(`liquid`, `held`, `dish`), and [score.js](score.js) turns them into weights.
+
+- About 2,400 pre-scored foods: a hand-tuned core list in [foods.js](foods.js), plus larger lists
+  by cuisine in [data/](data/). Accents don't matter ("pho" finds "phở").
+- Foods not in the list are guessed from words in their name ("lobster bisque" → soup).
+- If the name gives no clue, the page reads the food's short description from Wikipedia's free
+  public API and scores that ("Runza: filled bread pocket" → sandwich).
 
 ## Preview locally
 

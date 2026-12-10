@@ -1,5 +1,11 @@
 // Built-in food list. Each entry: [liquid, held, dish], all 0..1 (see score.js).
 // Add your own: lowercase name, then the three numbers.
+// More foods live in data/, grouped by cuisine; this file merges them all.
+import europeAmericas from "./data/europe-americas.js";
+import asiaEast from "./data/asia-east.js";
+import world from "./data/world.js";
+import sweetsSnacksBasics from "./data/sweets-snacks-basics.js";
+
 const RAW = {
   // ---- Classic soups
   "tomato soup": [1, 0, 0.85],
@@ -163,6 +169,25 @@ const RAW = {
   "jelly bean": [0, 0, 0.1],
 };
 
-export const FOODS = Object.fromEntries(
-  Object.entries(RAW).map(([name, [liquid, held, dish]]) => [name, { liquid, held, dish }])
-);
+/** Lowercase, strip accents (pho = phở), collapse spaces. */
+export function normalizeName(s) {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[’`]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// The core list above, then the larger lists in data/. Later files don't
+// override the core list, so the hand-tuned entries here always win.
+const ALL = [RAW, europeAmericas, asiaEast, world, sweetsSnacksBasics];
+
+export const FOODS = {};
+for (const list of ALL) {
+  for (const [name, [liquid, held, dish]] of Object.entries(list)) {
+    const key = normalizeName(name);
+    if (!(key in FOODS)) FOODS[key] = { liquid, held, dish };
+  }
+}
